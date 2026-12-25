@@ -1,0 +1,8 @@
+name: Feature request
+description: Suggest an improvement (synthetic data only)
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes: {label: Proposal}
+    validations: {required: true}

@@ -1,0 +1,35 @@
+1
+00:00:00,000 --> 00:00:00,900
+A 384-well plate. Every value here is synthetic.
+
+2
+00:00:00,900 --> 00:00:01,800
+Round 0: a space-filling design samples the plate.
+
+3
+00:00:01,800 --> 00:00:02,700
+A Gaussian-process surrogate models response + uncertainty.
+
+4
+00:00:02,700 --> 00:00:03,600
+Expected Improvement picks the next batch of wells.
+
+5
+00:00:03,600 --> 00:00:04,500
+Explore where uncertain, exploit where promising.
+
+6
+00:00:04,500 --> 00:00:05,400
+The optimum region is found early — then verified.
+
+7
+00:00:05,400 --> 00:00:06,300
+The decoy shoulder is sampled, then abandoned.
+
+8
+00:00:06,300 --> 00:00:07,200
+A fraction measured, with no human steering each round.
+
+9
+00:00:07,200 --> 00:00:10,800
+Mock demo of the concept — no employer code or data.

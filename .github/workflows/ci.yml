@@ -1,0 +1,57 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Unit tests (stdlib only)
+        run: python -m unittest discover -s tests -v
+      - name: Smoke run (no media deps)
+        run: PYTHONPATH=src python -m cptx_mock_demo --rounds 4 --out /tmp/demo-smoke
+  demo-media:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install Pillow
+      - name: Render frames + GIF + SFX + captions
+        run: python scripts/make_demo.py --out /tmp/demo-media
+      - name: Verify artefacts exist and are non-empty
+        run: |
+          test -s /tmp/demo-media/demo.gif
+          test -s /tmp/demo-media/sfx.wav
+          test -s /tmp/demo-media/captions.srt
+          ls /tmp/demo-media/frames/frame_*.png
+
+  docs-and-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Local Markdown links resolve
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys
+          bad=[]
+          for f in pathlib.Path('.').rglob('*.md'):
+              for m in re.finditer(r'\]\(([^)#]+)(?:#[^)]*)?\)', f.read_text()):
+                  t=m.group(1)
+                  if '://' in t or t.startswith('mailto:'): continue
+                  if not (f.parent/t).exists(): bad.append(f"{f}: {t}")
+          print('\n'.join(bad)); sys.exit(1 if bad else 0)
+          PY
+      - name: Secret/personal pattern scan
+        run: |
+          ! grep -RInE '(AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[A-Za-z0-9]{20,})' --exclude-dir=.git --exclude=ci.yml .

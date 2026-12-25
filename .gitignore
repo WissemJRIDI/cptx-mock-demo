@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+dist/
+build/
+*.egg-info/
+# demo/results.json and demo media are committed on purpose (showcase artefacts)
